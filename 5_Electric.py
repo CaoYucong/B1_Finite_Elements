@@ -1,0 +1,131 @@
+## Python code for simulating coupled electrical conduction and Joule heating,
+## used as case for students to complete as part of the B1 Finite elements module at Oxford
+
+YourName = "Name O. Student"
+
+from Utility_Functions import Check_Imports
+Check_Imports()
+
+## python imports
+from ufl import Measure, inner, grad, dx
+from dolfinx import fem
+import time as python_time
+Run_Start = python_time.time()
+
+## local imports
+from MeshGenerators import generate_mesh_ZigZagConductor, plot_mesh, INLET_TAG, OUTLET_TAG
+from DOFspaces import Create_DOFs_Scalar, apply_solution_bcs
+from Utility_Functions import Create_linear_solver
+from PlottingHelper import plot_electric_field, plot_electric_thermal_fields
+
+# region Parameters
+"""
+This section defines the physical and numerical input parameters for the simulation.
+"""
+L_Domain   = 60.0e-3        # Length of the device [m]
+H_Domain   = 15.0e-3        # Height of the end pads [m]
+pad_length = 10.0e-3        # Length of each wide end pad [m]
+path_width = 1.0e-3         # Width of the PCB trace [m]
+
+# Select appropriate mesh resolution here
+raise NotImplementedError("Set appropriate mesh resolution and finite element orders (delete this line when done)")
+
+dx_pad     = ...          # Mesh resolution in the wide pads [m]
+dx_path    = ...          # Mesh resolution in the thin conductor [m]
+
+order_V = ...           # Order of the finite element space for electric potential
+order_T = ...          # Order of the finite element space for temperature
+
+resistivity = 1.0e-6               # Electrical resistivity [ohm m]
+conductivity = 1.0 / resistivity   # Electrical conductivity [S/m]
+applied_current = 1.0e3            # Total applied current (per out-of-plane m) [A]
+current_density = applied_current / H_Domain # Current density at the left boundary [A/m²]
+thermal_conductivity = 1.0         # Thermal conductivity  [W/(m K)]
+
+# endregion
+
+# region Electric Model setup
+"""
+This section creates all the object needed for running the simulation:
+- creating the finite element mesh and function spaces
+- defining the weak forms for the electrical and thermal problems
+- setting up boundary conditions
+- creating the linear solvers for the static problems
+"""
+
+## Generate mesh
+mesh, facet_tags = generate_mesh_ZigZagConductor(L_Domain, H_Domain, pad_length, path_width, dx_pad, dx_path)
+plot_mesh(mesh, "Electric_mesh.png", title="Mesh used by "+YourName, StudentName=YourName)
+
+## Define function spaces
+voltage, _, voltage_test, voltage_trial, add_dirichlet_bc_voltage = Create_DOFs_Scalar(mesh, order_V, facet_tags)
+
+ds = Measure("ds", domain=mesh, subdomain_data=facet_tags)
+
+## Define weak form for steady electrical conduction
+raise NotImplementedError("Complete the electrical weak form")
+
+F_electric = ...
+K_electric = ...
+
+## Electrical boundary conditions: current input at left, grounded at right
+electric_bcs = [
+    add_dirichlet_bc_voltage(OUTLET_TAG, value=0.0),
+]
+apply_solution_bcs(voltage, electric_bcs)
+
+## Set up electrical solver
+F_electric_Vec = fem.form(F_electric)
+K_electric_Mat = fem.form(K_electric)
+K_electric_matrix = fem.petsc.assemble_matrix(K_electric_Mat, bcs=electric_bcs)
+K_electric_matrix.assemble()
+
+delta_voltage = voltage.copy()
+electric_solver = Create_linear_solver(K_electric_matrix, mesh)
+# endregion
+
+# region Electrical solve
+"""
+This section solves the static electrical conduction problem:
+- assemble the residual force vector
+- solve for the voltage increment
+- update the voltage field
+"""
+
+rhs = fem.petsc.assemble_vector(F_electric_Vec)
+rhs.scale(-1.0)
+fem.petsc.apply_lifting(rhs, [K_electric_Mat], [electric_bcs], x0=[voltage.x.petsc_vec])
+fem.petsc.set_bc(rhs, electric_bcs, x0=voltage.x.petsc_vec)
+
+delta_voltage.x.array[:] = 0.0
+electric_solver.solve(rhs, delta_voltage.x.petsc_vec)
+
+voltage.x.array[:] = voltage.x.array + delta_voltage.x.array
+apply_solution_bcs(voltage, electric_bcs)
+
+plot_electric_field(voltage,mesh,"Electric_voltage.png")
+# endregion
+
+# region Thermal problem
+"""
+This section solves the static thermal problem:
+- calculate the Joule heating induced by the electrical field
+- use this heating as the source term in the thermal weak form
+- solve and plot the resulting temperature field
+"""
+
+temperature, _, temperature_test, temperature_trial, add_dirichlet_bc_temperature = Create_DOFs_Scalar(mesh, order_T, facet_tags)
+
+# Complete the implementation of the the thermal problem:
+# - define the weak forms for F and K, including the Joule heating term as a source
+# - assemble the force vector and stiffness matrix
+# - create and apply the boundary conditions
+# - solve for the temperature
+# Hint: The above electric problem also solves a static problem, you can use a similar approach here.
+
+raise NotImplementedError("Complete the thermal solve")
+
+plot_electric_thermal_fields(voltage,temperature,mesh,"Include_In_Report.png",StudentName=YourName)
+
+print(f"Total run time: {python_time.time() - Run_Start:.2f} s")
+# endregion

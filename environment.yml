@@ -1,0 +1,12 @@
+name: B1_FEM
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - fenics-dolfinx
+  - mpich
+  - gmsh
+  - python-gmsh
+  - matplotlib
+  - numpy
+  - ffmpeg
