@@ -157,7 +157,7 @@ def _add_deformed_edge_field(ax, original_boundary_segments, deformed_segments, 
 def _add_deformed_surface_field(ax, original_boundary_segments, triangulation, nodal_values, title, colorbar_label, cmap, symmetric=False):
     value_min, value_max = _scalar_limits(nodal_values, symmetric=symmetric)
 
-    ax.add_collection(LineCollection(original_boundary_segments, colors="lightgrey", linewidths=1.4, zorder=1))
+    #ax.add_collection(LineCollection(original_boundary_segments, colors="lightgrey", linewidths=1.4, zorder=1))
 
     surface = ax.tripcolor(
         triangulation,
@@ -186,8 +186,8 @@ def _add_deformed_surface_field(ax, original_boundary_segments, triangulation, n
 
 def plot_deformed_mesh_edges(displacement, stresses, mesh, deformation_scale, filename):
     """Plot deformed displacement edges and stress surfaces."""
-    Q_plot = fem.functionspace(mesh, element("Lagrange", mesh.basix_cell(), 1))
-    V_plot = fem.functionspace(mesh, element("Lagrange", mesh.basix_cell(), 1, shape=(mesh.geometry.dim,)))
+    Q_plot = fem.functionspace(mesh, element("DG", mesh.basix_cell(), 1))
+    V_plot = fem.functionspace(mesh, element("DG", mesh.basix_cell(), 1, shape=(mesh.geometry.dim,)))
 
     displacement_plot = fem.Function(V_plot)
     displacement_plot.interpolate(displacement)
@@ -290,7 +290,7 @@ def plot_deformed_mesh_edges(displacement, stresses, mesh, deformation_scale, fi
     fig.savefig(output_path, dpi=1200)
     print(f"Deformed mesh and stress plot saved to {output_path.resolve()}")
     plt.show(block=False)
-    plt.pause(0.1)
+    plt.pause(1.0)
     plt.close(fig)
 # endregion Solid mechanics
 

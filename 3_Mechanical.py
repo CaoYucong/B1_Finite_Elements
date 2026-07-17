@@ -29,7 +29,7 @@ poisson_ratio = 0.30      # Poisson's ratio [-]
 density = 7800.0          # Density [kg/m^3]
 gravity = 9.81            # Gravitational acceleration [m/s^2]
 traction_right = 3.0e5    # Upwards traction on the right boundary [Pa]
-plane_stress = True       # Use a 2D plane-stress constitutive law (alternative: plane-strain if false)
+plane_stress = False       # Use a 2D plane-stress constitutive law (alternative: plane-strain if false)
 
 order_u = 2               # Order of the finite element space for displacement
 deformation_scale = 20.0  # Visual scale factor for the plotted deformation
