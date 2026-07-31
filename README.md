@@ -1,4 +1,4 @@
-# B1 Finite Elements: getting started on Windows with WSL
+# B104 Finite Elements: getting started on Windows with WSL
 
 Welcome to the code repository for the University of Oxford Department of
 Engineering Science **B104 Finite Elements** lectures. This repository contains
@@ -182,8 +182,7 @@ Code](https://code.visualstudio.com/) is a convenient option:
 1. Install VS Code on Windows and add its **WSL** extension. You can directly 
     connect to WSL from within a windows VS code instance by selecting the 
     `connect remote` button (bottom-left), and then selecting WSL.
-2. Activate the course environment in Ubuntu, change into the course folder,
-   and run `code .`.
+2. Once connected to WSL, select the folder which has the example files.
 3. VS Code will open the folder in WSL. Use its built-in terminal for the
    `conda activate B1_FEM` and `python ...` commands above. You can also
    set `B1_FEM` as the default environment for this folder, by using 
