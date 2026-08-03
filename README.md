@@ -1,4 +1,4 @@
-# B104 Finite Elements: getting started on Windows with WSL
+# B104 Finite Elements
 
 Welcome to the code repository for the University of Oxford Department of
 Engineering Science **B104 Finite Elements** lectures. This repository contains
