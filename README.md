@@ -165,7 +165,7 @@ cd ~/B1_FEM
 conda activate B1_FEM
 ```
 
-For example:
+For example, after completing the exercise:
 
 ```bash
 python 5_Electric.py
@@ -205,3 +205,12 @@ Code](https://code.visualstudio.com/) is a convenient option:
 
 If you run into other issues, please attend the lab sessions, send me an e-mail with the
 error message you are getting and what you already tried, or come by my office (OERC-229).
+
+## Copyright and licences
+
+The Python source code in this repository is licensed under the MIT License;
+see [LICENSE](LICENSE). Students may download and retain copies of the
+lecture slides for their own educational use, but may not modify or
+redistribute them without prior written permission; see
+[SLIDES_LICENSE.md](SLIDES_LICENSE.md). Third-party material remains subject
+to its original copyright and licence terms.
