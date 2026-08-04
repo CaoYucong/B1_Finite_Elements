@@ -1,6 +1,9 @@
 ## Python code for simulating fluid flow around a cylinder, 
 ## used as example for the B1 Finite elements module at Oxford
 
+import os
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+
 from Utility_Functions import Check_Imports
 Check_Imports()
 

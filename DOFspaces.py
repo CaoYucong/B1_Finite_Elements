@@ -104,6 +104,7 @@ def Create_DOFs_FluidFlow(mesh, p_Flow, p_Pres, facet_tags):
 
     V,   _       = W.sub(0).collapse()
     Q,   Q_to_W  = W.sub(1).collapse()
+    Q_to_W       = np.asarray(Q_to_W).reshape(-1)
     V_y, _       = W.sub(0).sub(1).collapse()
 
     facet_dim = mesh.topology.dim - 1
