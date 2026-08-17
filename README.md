@@ -45,7 +45,7 @@ Do not run the Linux or `conda` commands in Windows PowerShell.
 2. Type the following command and press Enter:
 
    ```powershell
-   wsl --install
+   wsl --install -d Ubuntu
    ```
    This installs both WSL and Ubuntu within windows.
 
