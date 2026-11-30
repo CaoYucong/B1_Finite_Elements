@@ -44,8 +44,7 @@ the electric boundary condition in `Slides/Assignment.pdf` has been corrected:
   previous version gave i_ext = 10³ A/m² as the current density.
 
 For the 2026/2027 year, both the original and the corrected interpretations
-are considered correct. Please state clearly in your report which sign
-convention and which current value you used.
+are considered correct. 
 
 ## A note on terminals and commands
 
