@@ -28,6 +28,25 @@ Linux terminals, Python environments, or Conda.
 You only need to complete the installation once. Afterwards, the **Every time
 you work** section below is all you need.
 
+## Changes
+
+**30 November 2026: applied current in the assignment.** The description of
+the electric boundary condition in `Slides/Assignment.pdf` has been corrected:
+
+- **Direction:** the condition on the left edge now reads
+  i_ext = σ∇V·**n**, with **n** the outward normal. The current therefore
+  enters the domain through the left edge, giving a positive potential on the
+  left pad. The previous version, i_ext = −σ∇V·**n**, described current
+  leaving the domain.
+- **Magnitude:** the applied current is now given as a total current
+  I_ext = 10³ A/m (per metre depth), so the current density on the left edge
+  is i_ext = I_ext/H ≈ 6.67 × 10⁴ A/m², as used in `5_Electric.py`. The
+  previous version gave i_ext = 10³ A/m² as the current density.
+
+For the 2026/2027 year, both the original and the corrected interpretations
+are considered correct. Please state clearly in your report which sign
+convention and which current value you used.
+
 ## A note on terminals and commands
 
 Commands in shaded boxes are to be typed into a terminal, then run by pressing
