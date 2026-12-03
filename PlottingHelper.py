@@ -295,7 +295,7 @@ def plot_deformed_mesh_edges(displacement, stresses, mesh, deformation_scale, fi
 # endregion Solid mechanics
 
 # region Electrical-thermal plotting
-def plot_electric_field(voltage, mesh, filename):
+def plot_electric_field(voltage, mesh, filename, param_label=""):
     """Plot the electric potential field."""
     Q_plot = fem.functionspace(mesh, element("Lagrange", mesh.basix_cell(), 1))
 
@@ -314,6 +314,8 @@ def plot_electric_field(voltage, mesh, filename):
     ax.set_ylabel("y [m]")
     ax.set_title("Electric potential")
     fig.colorbar(image, ax=ax, label="Voltage [V]")
+    if param_label:
+      fig.suptitle(param_label, fontsize=11)
 
     output_path = Figure_Output_Path(filename)
     fig.savefig(output_path, dpi=1200)
@@ -323,7 +325,7 @@ def plot_electric_field(voltage, mesh, filename):
     plt.close(fig)
 
 
-def plot_electric_thermal_fields(voltage, temperature, mesh, filename, StudentName=""):
+def plot_electric_thermal_fields(voltage, temperature, mesh, filename, StudentName="", param_label="", info_text=""):
     """Plot electric potential and temperature fields on the same mesh."""
     Q_plot = fem.functionspace(mesh, element("Lagrange", mesh.basix_cell(), 1))
 
@@ -352,6 +354,13 @@ def plot_electric_thermal_fields(voltage, temperature, mesh, filename, StudentNa
         fig.colorbar(image, ax=ax, label=label)
 
     Add_Watermark(axes, StudentName)
+    fig.get_layout_engine().set(hspace=0.08)
+
+    if param_label:
+        fig.suptitle(param_label, fontsize=11)
+
+    if info_text:
+        fig.supxlabel(info_text, fontsize=8)
 
     output_path = Figure_Output_Path(filename)
     fig.savefig(output_path, dpi=1200)

@@ -2,5 +2,10 @@
 .codex
 .agents
 __pycache__
-Figures
 student/
+Figures
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.svg
