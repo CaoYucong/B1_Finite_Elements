@@ -29,13 +29,13 @@ pad_length = 10.0e-3        # Length of each wide end pad [m]
 path_width = 1.0e-3         # Width of the PCB trace [m]
 
 # Select appropriate mesh resolution here
-raise NotImplementedError("Set appropriate mesh resolution and finite element orders (delete this line when done)")
+# raise NotImplementedError("Set appropriate mesh resolution and finite element orders (delete this line when done)")
 
-dx_pad     = ...          # Mesh resolution in the wide pads [m]
-dx_path    = ...          # Mesh resolution in the thin conductor [m]
+dx_pad     = 1.0e-3          # Mesh resolution in the wide pads [m]
+dx_path    = 0.5e-3          # Mesh resolution in the thin conductor [m]
 
-order_V = ...           # Order of the finite element space for electric potential
-order_T = ...          # Order of the finite element space for temperature
+order_V = 1          # Order of the finite element space for electric potential
+order_T = 1          # Order of the finite element space for temperature
 
 resistivity = 1.0e-6               # Electrical resistivity [ohm m]
 conductivity = 1.0 / resistivity   # Electrical conductivity [S/m]
@@ -64,10 +64,15 @@ voltage, _, voltage_test, voltage_trial, add_dirichlet_bc_voltage = Create_DOFs_
 ds = Measure("ds", domain=mesh, subdomain_data=facet_tags)
 
 ## Define weak form for steady electrical conduction
-raise NotImplementedError("Complete the electrical weak form")
+# raise NotImplementedError("Complete the electrical weak form")
 
-F_electric = ...
-K_electric = ...
+F_electric = (
+  conductivity * inner(grad(voltage_test), grad(voltage)) * dx
+  + current_density * voltage_test * ds(INLET_TAG)
+)
+K_electric = (
+  conductivity * inner(grad(voltage_test), grad(voltage_trial)) * dx
+)
 
 ## Electrical boundary conditions: current input at left, grounded at right
 electric_bcs = [
@@ -124,7 +129,44 @@ temperature, _, temperature_test, temperature_trial, add_dirichlet_bc_temperatur
 # - solve for the temperature
 # Hint: The above electric problem also solves a static problem, you can use a similar approach here.
 
-raise NotImplementedError("Complete the thermal solve")
+# raise NotImplementedError("Complete the thermal solve")
+
+Q = conductivity * inner(grad(voltage), grad(voltage))  # Joule heating term
+F_thermal = (
+  thermal_conductivity * inner(grad(temperature_test), grad(temperature)) * dx
+  - Q * temperature_test * dx
+)
+K_thermal = (
+  thermal_conductivity * inner(grad(temperature_test), grad(temperature_trial)) * dx
+)
+
+thermal_bcs = [
+    add_dirichlet_bc_temperature(INLET_TAG, value=0.0),  # Example: fixed temperature at inlet
+    add_dirichlet_bc_temperature(OUTLET_TAG, value=0.0)  # Example: fixed temperature at outlet
+]
+
+apply_solution_bcs(temperature, thermal_bcs)
+
+F_thermal_Vec = fem.form(F_thermal)
+K_thermal_Mat = fem.form(K_thermal)
+K_thermal_matrix = fem.petsc.assemble_matrix(K_thermal_Mat, bcs=thermal_bcs)
+K_thermal_matrix.assemble()
+
+delta_temperature = temperature.copy()
+thermal_solver = Create_linear_solver(K_thermal_matrix, mesh)
+
+rhs_thermal = fem.petsc.assemble_vector(F_thermal_Vec)
+rhs_thermal.scale(-1.0)
+fem.petsc.apply_lifting(rhs_thermal, [K_thermal_Mat], [thermal_bcs], x0=[temperature.x.petsc_vec])
+fem.petsc.set_bc(rhs_thermal, thermal_bcs, x0=temperature.x.petsc_vec)
+
+delta_temperature.x.array[:] = 0.0
+thermal_solver.solve(rhs_thermal, delta_temperature.x.petsc_vec)
+temperature.x.array[:] = (
+    temperature.x.array + delta_temperature.x.array
+)
+
+apply_solution_bcs(temperature, thermal_bcs)
 
 plot_electric_thermal_fields(voltage,temperature,mesh,"Include_In_Report.png",StudentName=YourName)
 
